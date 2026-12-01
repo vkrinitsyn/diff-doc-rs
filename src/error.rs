@@ -1,3 +1,4 @@
+// Copyright (c) 2024 Vladimir Krinitsyn (DBinvent.com)
 //! What applying, comparing or parsing a document failed on.
 //!
 //! One type for the whole crate: each variant keeps the facts of its failure - the

@@ -1,3 +1,4 @@
+// Copyright (c) 2024 Vladimir Krinitsyn (DBinvent.com)
 //! GNU patches (diffy): Base + A + B = Base + B + A = result when they do not intersect
 
 use std::fs::read_to_string;

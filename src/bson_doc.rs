@@ -1,3 +1,4 @@
+// Copyright (c) 2024 Vladimir Krinitsyn (DBinvent.com)
 //! BSON, as DocumentDB and MongoDB store a document, as a GenericValue, and back:
 //! generic.rs's from_bson and to_bson.
 //!

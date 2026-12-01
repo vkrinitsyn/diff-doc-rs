@@ -1,3 +1,4 @@
+// Copyright (c) 2024 Vladimir Krinitsyn (DBinvent.com)
 use std::fmt;
 use crate::{DocError, Intersection, LineOp, MismatchDoc, MismatchDocCow, Reason};
 

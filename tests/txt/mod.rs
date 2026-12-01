@@ -1,3 +1,4 @@
+// Copyright (c) 2024 Vladimir Krinitsyn (DBinvent.com)
 use std::fs::read_to_string;
 use diff_doc::*;
 use diff_doc::txt::Mismatch;

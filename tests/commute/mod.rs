@@ -1,3 +1,4 @@
+// Copyright (c) 2024 Vladimir Krinitsyn (DBinvent.com)
 //! The promise of the crate, on random changes: Base + A + B = Base + B + A when
 //! patch A and patch B do not intersect - for documents, simplified texts and GNU
 //! patches. Seeded, so a failure repeats; COMMUTE_SEED and COMMUTE_ROUNDS run others:

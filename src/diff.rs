@@ -1,3 +1,4 @@
+// Copyright (c) 2024 Vladimir Krinitsyn (DBinvent.com)
 use std::cmp::{max, min};
 use std::collections::HashMap;
 use std::hash::{Hash, Hasher};

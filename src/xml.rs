@@ -1,3 +1,4 @@
+// Copyright (c) 2024 Vladimir Krinitsyn (DBinvent.com)
 //! XML as a GenericValue, and back: generic.rs's from_xml and to_xml.
 //!
 //! XML has no maps, arrays or numbers of its own, so the mapping is this crate's:

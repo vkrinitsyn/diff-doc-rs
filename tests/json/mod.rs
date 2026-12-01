@@ -1,3 +1,4 @@
+// Copyright (c) 2024 Vladimir Krinitsyn (DBinvent.com)
 extern crate diff_doc;
 
 use std::fs::read_to_string;

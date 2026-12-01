@@ -1,3 +1,4 @@
+// Copyright (c) 2024 Vladimir Krinitsyn (DBinvent.com)
 //! The Rust types of `proto/diff_doc.proto` (feature `proto`): what a gRPC service sends a
 //! [`Mismatches`] as - another protocol's message imports diff_doc.proto and takes these
 //! types (prost-build's `extern_path(".diff_doc", "::diff_doc::proto")`) instead of

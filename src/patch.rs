@@ -1,3 +1,4 @@
+// Copyright (c) 2024 Vladimir Krinitsyn (DBinvent.com)
 use std::cmp::min;
 use diffy::{create_patch, Hunk, Line, Patch};
 use crate::{DocError, Intersection, MismatchDoc, MismatchDocCow, Reason};

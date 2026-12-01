@@ -1,3 +1,4 @@
+// Copyright (c) 2024 Vladimir Krinitsyn (DBinvent.com)
 //! The same 3-way merge in each format: a change of A and one of B to one base, in
 //! either order, give the result - and an error of a format's parser is a DocError
 

@@ -1,3 +1,4 @@
+// Copyright (c) 2024 Vladimir Krinitsyn (DBinvent.com)
 #![forbid(unsafe_code)]
 // [i18n] locales/*.yml, compiled in; a language without a message is English
 #[cfg(feature = "i18n")]

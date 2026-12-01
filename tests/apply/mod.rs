@@ -1,3 +1,4 @@
+// Copyright (c) 2024 Vladimir Krinitsyn (DBinvent.com)
 //! Patches written by hand, as they travel: a list of hunks, each a path - `{"n": name}`
 //! in a map, `{"i": index}` in an array - and an action. Each action on maps and arrays,
 //! and each error of a patch that does not fit its document.

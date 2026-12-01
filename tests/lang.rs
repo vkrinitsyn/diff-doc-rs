@@ -1,3 +1,4 @@
+// Copyright (c) 2024 Vladimir Krinitsyn (DBinvent.com)
 //! The messages' language: its own test binary, as set_lang is the process's
 
 use diff_doc::{set_lang, DocError};

@@ -1,3 +1,4 @@
+// Copyright (c) 2024 Vladimir Krinitsyn (DBinvent.com)
 //! [i18n] The language of diff_doc's messages - its errors (error.rs).
 //!
 //! The first of: [set_lang]; the environment's LANG; English. A locale such as

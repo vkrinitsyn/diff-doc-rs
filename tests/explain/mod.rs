@@ -1,3 +1,4 @@
+// Copyright (c) 2024 Vladimir Krinitsyn (DBinvent.com)
 //! Where patches intersect, and why: the intersecting cases of tests/json, tests/txt and
 //! tests/patch_diff, each with the change of A and of B that do not commute
 

@@ -1,3 +1,4 @@
+// Copyright (c) 2024 Vladimir Krinitsyn (DBinvent.com)
 // [i18n] rust-i18n reads locales/ as the crate compiles: a message edited there rebuilds it.
 // Without the i18n feature the messages are English only: their `en:` lines, as the
 // table en.rs in OUT_DIR, which src/i18n.rs includes

@@ -1,3 +1,4 @@
+// Copyright (c) 2024 Vladimir Krinitsyn (DBinvent.com)
 /*%LPH%*/
 
 #ifndef DIFF_DOC_BSON_H

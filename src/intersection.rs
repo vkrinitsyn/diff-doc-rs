@@ -1,3 +1,4 @@
+// Copyright (c) 2024 Vladimir Krinitsyn (DBinvent.com)
 //! Where two patches intersect: each pair of their changes that does not commute -
 //! Base + A + B would not be Base + B + A - and why. MismatchDoc::intersections.
 

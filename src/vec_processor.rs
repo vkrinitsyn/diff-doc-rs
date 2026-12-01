@@ -1,3 +1,4 @@
+// Copyright (c) 2024 Vladimir Krinitsyn (DBinvent.com)
 use std::cell::RefCell;
 use crate::generic::{hs, DocIndex, GenericValue, Hunk, HunkAction};
 use std::collections::HashMap;
