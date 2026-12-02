@@ -96,12 +96,6 @@ static int parse_f64(const char *s, double *out) {
     return 1;
 }
 
-/* generic.rs's is_numeric: an integer or a finite float */
-static int is_numeric(const char *s) {
-    double d;
-    return f64_syntax(s) && parse_f64(s, &d) && isfinite(d);
-}
-
 static int parse_i64(const char *s, int64_t *out) {
     if (!int_syntax(s)) return 0;
     errno = 0;
@@ -543,9 +537,10 @@ static GenericValue *gv_text(GvKind k, const char *s) {
     return g;
 }
 
-/* a string of extended JSON, as from_json reads it: a number's a Numeric */
+/* a string of extended JSON, as from_json reads it: a string, however it reads - "7" of
+ * {"$numberLong": "7"} too (diff_doc 1.2; 1.1 took a string of a number for that number) */
 static GenericValue *gv_js(const char *s) {
-    return gv_text(is_numeric(s) ? GV_NUMERIC : GV_STRING, s);
+    return gv_text(GV_STRING, s);
 }
 
 /* takes `v`; a key again replaces its value, as the bson crate reads it */

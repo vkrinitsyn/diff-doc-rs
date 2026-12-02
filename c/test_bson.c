@@ -301,9 +301,9 @@ static void test_decimals(void) {
         gv_map_put(m, "$numberDecimal", gv_text(GV_STRING, cases[i].in));
         char *got = round_trip(m);
         char want[128];
-        /* a Numeric when it reads as a finite double, as from_json has it: 1.0E+6112 does not */
-        int numeric = strchr("0123456789-", cases[i].want[0]) && !strstr(cases[i].want, "E+6112");
-        snprintf(want, sizeof want, "{\"$numberDecimal\":%c\"%s\"}", numeric ? 'n' : 's', cases[i].want);
+        /* a string, as from_json has it since diff_doc 1.2 - however it reads (1.1 took the
+         * ones that read as a finite double for numbers) */
+        snprintf(want, sizeof want, "{\"$numberDecimal\":s\"%s\"}", cases[i].want);
         ASSERT_STR_EQ(got, want);
         free(got);
     }

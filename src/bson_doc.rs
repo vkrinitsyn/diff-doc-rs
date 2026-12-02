@@ -30,7 +30,8 @@ use crate::DocError;
 /// the last millisecond of 9999-12-31: a later date has no RFC 3339 of 4 digits
 const MAX_RFC3339: i64 = 253_402_300_799_999;
 
-/// read as from_json reads the same text: a number, or a string of one, as its Numeric
+/// read as from_json reads the same text: a number as its Numeric, a string as a string -
+/// `{"$numberLong": "7"}` a map of a string, as from_json has it since 1.2
 fn json(v: serde_json::Value) -> Result<GenericValue, bson::error::Error> {
     Ok(serde_json::from_value(v)?)
 }
@@ -93,8 +94,9 @@ const TYPES: [&str; 16] = ["$oid", "$symbol", "$regularExpression", "$numberInt"
     "$numberDecimal", "$binary", "$uuid", "$code", "$timestamp", "$date", "$minKey", "$maxKey", "$dbPointer", "$undefined"];
 
 /// a value of extended JSON's as the bson crate reads it: its numbers are strings,
-/// `{"$numberLong": "7"}`, that from_json has read as numbers - all but a timestamp's
-/// and the keys' `1`; `$scope` is a document, of BSON's own values
+/// `{"$numberLong": "7"}` - a Numeric there (a document built by hand, or read by 1.1) written
+/// as its string - all but a timestamp's and the keys' `1`; `$scope` is a document, of BSON's
+/// own values
 fn extjson(v: &GenericValue, numbers: bool, at: &str) -> Result<serde_json::Value, DocError> {
     use serde_json::Value;
     Ok(match v {
