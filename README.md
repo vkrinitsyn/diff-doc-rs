@@ -85,17 +85,45 @@ hunks reading the same lines (`HunksOverlap`).
 
 ### Support documents type:
 
-- [x] Json - default format for Postgres document storage
+- [x] Json - default format for Postgres document storage. A value is what JSON says it is: a
+  string stays a string however it reads (`"02134"`), a number keeps its digits (serde_json's
+  `arbitrary_precision`)
 - [x] Text - plain text simplified diff as arrays of strings
 - [x] XML - roxmltree, mapped to the generic document by this crate: attributes as `@name`,
   a repeated element as an array, text beside elements as `$text` (see `src/xml.rs`)
-- [x] Yaml - serde-saphyr
+- [x] Yaml - serde-saphyr. A plain integer beyond 64 bits reads as a float, as serde-saphyr types
+  it: quote it to keep its digits (a quoted value is a string)
 - [x] Toml - toml-rs
 - [x] BSON - DocumentDB / MongoDB documents, through the bson crate (optional feature): JSON's
   types as they are, the rest as relaxed extended JSON - `{"$oid": ...}`, `{"$date": ...}`,
   `{"$numberDecimal": ...}`, an int64 of int32's range `{"$numberLong": ...}` - so each writes
   back as the BSON type it was (see `src/bson_doc.rs`)
 - [x] Diff - plain text document with default diff file format, wrapper to diffy (optional feature)
+
+### Command line
+
+`cargo install diff_doc` installs `diff_doc` (`--features bson` for BSON files):
+
+```shell
+diff_doc diff  base.json input.json --out change.json   # the difference, as JSON
+diff_doc apply base.json change.json                    # base with it applied: input
+diff_doc check change-a.json change-b.json              # do two differences intersect?
+```
+
+- `diff` writes the difference that makes the input of the base, in the library's own form
+  (`Mismatches` as JSON): a document's hunks, or a text's line operations.
+- `apply` writes the document with a difference applied, in the document's format.
+  `--keep-going` applies every change it can, writes the result and says the ones it could not.
+- `check` says whether two differences of one base intersect, and where. Disjoint ones apply
+  in either order to the same result.
+- A document's format is its file's extension (json, yaml/yml, toml, xml, bson); any other is
+  text, diffed by line. `--format` (`-f`) names it, `--out` (`-o`) writes to a file,
+  `--keep-going` is `-k`. `-` reads standard input, for one of the two files: `diff` then takes
+  the other file's extension, `apply` needs `--format` for a document read so. After `--`
+  every argument is a file. `-V` says the version, `-h` / `help` the usage.
+- Exit codes: 0 done (diff: no difference; check: disjoint); 1 diff: a difference; apply:
+  changes not applied; check: an intersection; 2 an error, with its code (`DD-E6nn`).
+  `check` takes two differences of one kind: documents', texts' or (feature `patch`) GNU patches'.
 
 ### Features
 

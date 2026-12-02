@@ -226,3 +226,203 @@ intersect.hunks_overlap:
   de: "DD-I009 Abschnitt %{a} von A und Abschnitt %{b} von B lesen dieselben Zeilen %{at}: jeder braucht sie unverändert"
   zh: "DD-I009 A 的第 %{a} 个补丁块与 B 的第 %{b} 个补丁块读取相同的行 %{at}：各自都需要它们保持原样"
   ja: "DD-I009 A のハンク %{a} と B のハンク %{b} は同じ行 %{at} を読みます：どちらもそれらが元のままである必要があります"
+
+# [cli] the diff_doc command line - cli.rs
+cli.usage:
+  en: |
+    diff_doc %{version} - the difference of two documents, applied, checked
+      diff_doc diff  <base> <input> [-f|--format F] [-o|--out FILE]
+          the difference that makes <input> of <base>, as JSON
+      diff_doc apply <doc> <diff> [-f|--format F] [-o|--out FILE] [-k|--keep-going]
+          <doc> with the difference applied, written in its format
+      diff_doc check <diff-a> <diff-b>
+          whether two differences intersect; disjoint ones apply in either order
+      diff_doc -V | --version          diff_doc -h | --help | help
+    A document's format is its extension: json, yaml, toml, xml, bson; any other is text, by line.
+    --format names it; - reads standard input; after -- every argument is a file.
+    Exit: 0 done (no difference, disjoint), 1 a difference, changes not applied or an intersection,
+    2 an error.
+  ru: |
+    diff_doc %{version} - разница двух документов, её применение и проверка
+      diff_doc diff  <base> <input> [-f|--format F] [-o|--out FILE]
+          разница, делающая <input> из <base>, в JSON
+      diff_doc apply <doc> <diff> [-f|--format F] [-o|--out FILE] [-k|--keep-going]
+          <doc> с применённой разницей, в его формате
+      diff_doc check <diff-a> <diff-b>
+          пересекаются ли две разницы; непересекающиеся применяются в любом порядке
+      diff_doc -V | --version          diff_doc -h | --help | help
+    Формат документа - по расширению: json, yaml, toml, xml, bson; любое другое - текст, по строкам.
+    --format задаёт его; - читает стандартный ввод; после -- все аргументы - файлы.
+    Выход: 0 готово (разницы нет, не пересекаются),
+    1 разница есть, изменения не применены или пересечение, 2 ошибка.
+  fr: |
+    diff_doc %{version} - la différence de deux documents, appliquée, vérifiée
+      diff_doc diff  <base> <input> [-f|--format F] [-o|--out FILE]
+          la différence qui fait <input> de <base>, en JSON
+      diff_doc apply <doc> <diff> [-f|--format F] [-o|--out FILE] [-k|--keep-going]
+          <doc> avec la différence appliquée, écrit dans son format
+      diff_doc check <diff-a> <diff-b>
+          si deux différences se recoupent ; disjointes, elles s'appliquent dans n'importe quel ordre
+      diff_doc -V | --version          diff_doc -h | --help | help
+    Le format d'un document est son extension : json, yaml, toml, xml, bson ; toute autre est du texte.
+    --format le nomme ; - lit l'entrée standard ; après -- chaque argument est un fichier.
+    Sortie : 0 fait (aucune différence, disjointes),
+    1 une différence, des changements non appliqués ou un recoupement, 2 une erreur.
+  de: |
+    diff_doc %{version} - der Unterschied zweier Dokumente, angewendet, geprüft
+      diff_doc diff  <base> <input> [-f|--format F] [-o|--out FILE]
+          der Unterschied, der aus <base> <input> macht, als JSON
+      diff_doc apply <doc> <diff> [-f|--format F] [-o|--out FILE] [-k|--keep-going]
+          <doc> mit angewendetem Unterschied, in seinem Format geschrieben
+      diff_doc check <diff-a> <diff-b>
+          ob sich zwei Unterschiede überschneiden; getrennte gelten in beliebiger Reihenfolge
+      diff_doc -V | --version          diff_doc -h | --help | help
+    Das Format eines Dokuments ist seine Endung: json, yaml, toml, xml, bson; jede andere ist Text.
+    --format nennt es; - liest die Standardeingabe; nach -- ist jedes Argument eine Datei.
+    Exit: 0 fertig (kein Unterschied, getrennt),
+    1 ein Unterschied, nicht angewendete Änderungen oder eine Überschneidung, 2 ein Fehler.
+  zh: |
+    diff_doc %{version} - 两个文档的差异：生成、应用、检查
+      diff_doc diff  <base> <input> [-f|--format F] [-o|--out FILE]
+          由 <base> 得到 <input> 的差异，输出为 JSON
+      diff_doc apply <doc> <diff> [-f|--format F] [-o|--out FILE] [-k|--keep-going]
+          应用差异后的 <doc>，按其格式写出
+      diff_doc check <diff-a> <diff-b>
+          两个差异是否相交；不相交的差异可按任意顺序应用
+      diff_doc -V | --version          diff_doc -h | --help | help
+    文档格式取自扩展名：json、yaml、toml、xml、bson；其他均按行视为文本。
+    --format 指定格式；- 读取标准输入；-- 之后的每个参数都是文件。
+    退出码：0 完成（无差异、不相交），1 有差异、
+    有未应用的更改或相交，2 出错。
+  ja: |
+    diff_doc %{version} - 2つの文書の差分：作成、適用、確認
+      diff_doc diff  <base> <input> [-f|--format F] [-o|--out FILE]
+          <base> から <input> を作る差分を JSON で出力
+      diff_doc apply <doc> <diff> [-f|--format F] [-o|--out FILE] [-k|--keep-going]
+          差分を適用した <doc> をその形式で出力
+      diff_doc check <diff-a> <diff-b>
+          2つの差分が交差するか；交差しない差分はどの順でも適用できます
+      diff_doc -V | --version          diff_doc -h | --help | help
+    文書の形式は拡張子で決まります：json、yaml、toml、xml、bson；それ以外は行単位のテキスト。
+    --format で指定；- は標準入力；-- 以降の引数はすべてファイルです。
+    終了コード：0 完了（差分なし、交差なし）、1 差分あり、
+    未適用の変更または交差あり、2 エラー。
+cli.unknown:
+  en: "DD-E601 unknown argument %{arg}: see diff_doc --help"
+  ru: "DD-E601 неизвестный аргумент %{arg}: см. diff_doc --help"
+  fr: "DD-E601 argument inconnu %{arg} : voir diff_doc --help"
+  de: "DD-E601 unbekanntes Argument %{arg}: siehe diff_doc --help"
+  zh: "DD-E601 未知参数 %{arg}：见 diff_doc --help"
+  ja: "DD-E601 不明な引数 %{arg}：diff_doc --help を参照"
+cli.value:
+  en: "DD-E602 %{arg} needs a value"
+  ru: "DD-E602 %{arg} требует значения"
+  fr: "DD-E602 %{arg} attend une valeur"
+  de: "DD-E602 %{arg} braucht einen Wert"
+  zh: "DD-E602 %{arg} 需要一个值"
+  ja: "DD-E602 %{arg} には値が必要です"
+cli.files:
+  en: "DD-E603 diff_doc %{cmd} takes two files: %{what}"
+  ru: "DD-E603 diff_doc %{cmd} принимает два файла: %{what}"
+  fr: "DD-E603 diff_doc %{cmd} prend deux fichiers : %{what}"
+  de: "DD-E603 diff_doc %{cmd} nimmt zwei Dateien: %{what}"
+  zh: "DD-E603 diff_doc %{cmd} 需要两个文件：%{what}"
+  ja: "DD-E603 diff_doc %{cmd} は2つのファイルを取ります：%{what}"
+cli.read:
+  en: "DD-E604 %{file} could not be read: %{err}"
+  ru: "DD-E604 не удалось прочитать %{file}: %{err}"
+  fr: "DD-E604 %{file} n'a pas pu être lu : %{err}"
+  de: "DD-E604 %{file} konnte nicht gelesen werden: %{err}"
+  zh: "DD-E604 无法读取 %{file}：%{err}"
+  ja: "DD-E604 %{file} を読めませんでした：%{err}"
+cli.parse:
+  en: "DD-E605 %{file} is no %{format}: %{err}"
+  ru: "DD-E605 %{file} - не %{format}: %{err}"
+  fr: "DD-E605 %{file} n'est pas du %{format} : %{err}"
+  de: "DD-E605 %{file} ist kein %{format}: %{err}"
+  zh: "DD-E605 %{file} 不是 %{format}：%{err}"
+  ja: "DD-E605 %{file} は %{format} ではありません：%{err}"
+cli.format:
+  en: "DD-E606 no format %{format}: json, yaml, toml, xml, bson or text"
+  ru: "DD-E606 нет формата %{format}: json, yaml, toml, xml, bson или text"
+  fr: "DD-E606 aucun format %{format} : json, yaml, toml, xml, bson ou text"
+  de: "DD-E606 kein Format %{format}: json, yaml, toml, xml, bson oder text"
+  zh: "DD-E606 没有格式 %{format}：可用 json、yaml、toml、xml、bson 或 text"
+  ja: "DD-E606 形式 %{format} はありません：json、yaml、toml、xml、bson、text のいずれか"
+cli.no_bson:
+  en: "DD-E607 BSON needs diff_doc built with the bson feature"
+  ru: "DD-E607 для BSON нужна сборка diff_doc с функцией bson"
+  fr: "DD-E607 BSON demande diff_doc compilé avec la fonctionnalité bson"
+  de: "DD-E607 BSON braucht diff_doc mit dem Feature bson gebaut"
+  zh: "DD-E607 BSON 需要以 bson 特性构建的 diff_doc"
+  ja: "DD-E607 BSON には bson 機能付きでビルドした diff_doc が必要です"
+cli.write_doc:
+  en: "DD-E608 the result could not be written as %{format}: %{err}"
+  ru: "DD-E608 результат не удалось записать как %{format}: %{err}"
+  fr: "DD-E608 le résultat n'a pas pu être écrit en %{format} : %{err}"
+  de: "DD-E608 das Ergebnis konnte nicht als %{format} geschrieben werden: %{err}"
+  zh: "DD-E608 无法将结果写为 %{format}：%{err}"
+  ja: "DD-E608 結果を %{format} として書けませんでした：%{err}"
+cli.write:
+  en: "DD-E609 %{file} could not be written: %{err}"
+  ru: "DD-E609 не удалось записать %{file}: %{err}"
+  fr: "DD-E609 %{file} n'a pas pu être écrit : %{err}"
+  de: "DD-E609 %{file} konnte nicht geschrieben werden: %{err}"
+  zh: "DD-E609 无法写入 %{file}：%{err}"
+  ja: "DD-E609 %{file} に書けませんでした：%{err}"
+cli.diff_file:
+  en: "DD-E610 %{file} is no diff of diff_doc (diff_doc diff writes one): %{err}"
+  ru: "DD-E610 %{file} - не разница diff_doc (её пишет diff_doc diff): %{err}"
+  fr: "DD-E610 %{file} n'est pas une différence de diff_doc (diff_doc diff en écrit une) : %{err}"
+  de: "DD-E610 %{file} ist kein Unterschied von diff_doc (diff_doc diff schreibt einen): %{err}"
+  zh: "DD-E610 %{file} 不是 diff_doc 的差异（由 diff_doc diff 生成）：%{err}"
+  ja: "DD-E610 %{file} は diff_doc の差分ではありません（diff_doc diff が書きます）：%{err}"
+cli.kind:
+  en: "DD-E611 the diff is of %{diff}, and %{file} is not: name its format with --format"
+  ru: "DD-E611 разница относится к %{diff}, а %{file} - нет: укажите его формат в --format"
+  fr: "DD-E611 la différence porte sur %{diff}, et %{file} n'en est pas : nommez son format avec --format"
+  de: "DD-E611 der Unterschied gilt %{diff}, %{file} ist das nicht: sein Format mit --format nennen"
+  zh: "DD-E611 该差异针对 %{diff}，而 %{file} 不是：请用 --format 指定其格式"
+  ja: "DD-E611 差分は %{diff} のもので、%{file} は違います：--format で形式を指定してください"
+cli.kinds:
+  en: "DD-E612 the diffs are of %{a} and of %{b}: only two of one kind can be checked"
+  ru: "DD-E612 разницы относятся к %{a} и к %{b}: проверяются только две одного вида"
+  fr: "DD-E612 les différences portent sur %{a} et sur %{b} : seules deux d'une même sorte se vérifient"
+  de: "DD-E612 die Unterschiede gelten %{a} und %{b}: nur zwei derselben Art lassen sich prüfen"
+  zh: "DD-E612 两个差异分别针对 %{a} 和 %{b}：只能检查同类的两个差异"
+  ja: "DD-E612 差分は %{a} と %{b} のものです：同じ種類の2つだけを確認できます"
+cli.not_applied:
+  en: "DD-E613 %{n} change(s) not applied, the rest written:"
+  ru: "DD-E613 не применено изменений: %{n}, остальное записано:"
+  fr: "DD-E613 %{n} changement(s) non appliqué(s), le reste écrit :"
+  de: "DD-E613 %{n} Änderung(en) nicht angewendet, der Rest geschrieben:"
+  zh: "DD-E613 %{n} 处更改未应用，其余已写出："
+  ja: "DD-E613 %{n} 件の変更を適用できませんでした。残りは書き出しました："
+cli.disjoint:
+  en: "disjoint: the two diffs apply in either order to the same result"
+  ru: "не пересекаются: две разницы в любом порядке дают один результат"
+  fr: "disjointes : les deux différences donnent le même résultat dans n'importe quel ordre"
+  de: "getrennt: die beiden Unterschiede ergeben in jeder Reihenfolge dasselbe"
+  zh: "不相交：两个差异以任意顺序应用，结果相同"
+  ja: "交差なし：2つの差分はどの順で適用しても同じ結果になります"
+cli.intersect:
+  en: "%{n} intersection(s): the order of the two diffs matters"
+  ru: "пересечений: %{n}; порядок двух разниц важен"
+  fr: "%{n} recoupement(s) : l'ordre des deux différences compte"
+  de: "%{n} Überschneidung(en): die Reihenfolge der beiden Unterschiede zählt"
+  zh: "%{n} 处相交：两个差异的应用顺序会影响结果"
+  ja: "%{n} 件の交差：2つの差分の順序で結果が変わります"
+cli.command:
+  en: "DD-E614 no command %{cmd}: diff, apply or check (diff_doc --help)"
+  ru: "DD-E614 нет команды %{cmd}: diff, apply или check (diff_doc --help)"
+  fr: "DD-E614 aucune commande %{cmd} : diff, apply ou check (diff_doc --help)"
+  de: "DD-E614 kein Befehl %{cmd}: diff, apply oder check (diff_doc --help)"
+  zh: "DD-E614 没有命令 %{cmd}：可用 diff、apply 或 check（diff_doc --help）"
+  ja: "DD-E614 コマンド %{cmd} はありません：diff、apply、check のいずれか（diff_doc --help）"
+cli.stdin:
+  en: "DD-E615 one file at most can be standard input (-)"
+  ru: "DD-E615 стандартным вводом (-) может быть не более одного файла"
+  fr: "DD-E615 un seul fichier au plus peut être l'entrée standard (-)"
+  de: "DD-E615 höchstens eine Datei kann die Standardeingabe (-) sein"
+  zh: "DD-E615 至多一个文件可以是标准输入（-）"
+  ja: "DD-E615 標準入力（-）にできるファイルは1つまでです"

@@ -204,7 +204,8 @@ mod tests {
     fn xml_as_a_generic_value() {
         let v = from_xml(r#"<svc id="7"><name>api</name><port>8080</port><tag>a</tag><tag>b</tag><none/>
             <note lang="en">hi <b>there</b></note></svc>"#).unwrap();
-        assert_eq!(v, json(r#"{"svc": {"@id": "7", "name": "api", "port": 8080, "tag": ["a", "b"], "none": null,
+        // numeric text, an attribute's too, is a number (text()): a JSON "7" is a string
+        assert_eq!(v, json(r#"{"svc": {"@id": 7, "name": "api", "port": 8080, "tag": ["a", "b"], "none": null,
             "note": {"@lang": "en", "$text": "hi", "b": "there"}}}"#));
     }
 

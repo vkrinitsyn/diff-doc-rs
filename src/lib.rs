@@ -17,6 +17,8 @@ mod map_processor;
 mod xml;
 #[cfg(feature="bson")] mod bson_doc;
 #[cfg(feature="proto")] pub mod proto;
+/// [cli] the `diff_doc` command line: diff, apply and check on files (src/main.rs runs it)
+pub mod cli;
 
 use std::fmt;
 use std::fmt::Display;

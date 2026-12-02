@@ -7,7 +7,10 @@ use crate::map_processor::min_map_changes;
 use crate::txt::DiffOp;
 use crate::vec_processor::compute_vec_diff;
 
-#[derive(Clone, Serialize, Deserialize, Debug,  PartialEq, Eq)]
+// [review 2026-12-02] Deserialize by hand (below), not untagged: untagged first buffers the
+// document, and a YAML number inside a map came out of that buffer as text - which the old
+// NumericString then took for a number, a JSON string like "02134" included
+#[derive(Clone, Serialize, Debug,  PartialEq, Eq)]
 #[serde(untagged)]
 pub enum GenericValue {
 
@@ -296,6 +299,92 @@ pub(crate) fn is_numeric(s: &str) -> bool {
 
 
 
+/// serde_json's name for a number it keeps as written (feature `arbitrary_precision`): a map of
+/// this one key, its digits the value
+const JSON_NUMBER: &str = "$serde_json::private::Number";
+
+/// [review 2026-12-02] A value as its format typed it: a number a number, a string a string -
+/// however the string reads. Each format's deserializer says which it is; nothing is guessed
+impl<'de> Deserialize<'de> for GenericValue {
+    fn deserialize<D: Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        deserializer.deserialize_any(GenericVisitor)
+    }
+}
+
+struct GenericVisitor;
+
+impl GenericVisitor {
+    fn float<E>(v: f64) -> Result<GenericValue, E> {
+        // a float as serde_json writes it ("1e+300", "0.1"); one that is no number is null, as
+        // serde_json's Value takes it
+        Ok(serde_json::Number::from_f64(v).map(|n| GenericValue::Numeric(NumericString(n.to_string()))).unwrap_or(GenericValue::Null))
+    }
+}
+
+impl<'de> serde::de::Visitor<'de> for GenericVisitor {
+    type Value = GenericValue;
+
+    fn expecting(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        f.write_str("a document value")
+    }
+    fn visit_bool<E>(self, v: bool) -> Result<GenericValue, E> {
+        Ok(GenericValue::Boolean(v))
+    }
+    fn visit_i64<E>(self, v: i64) -> Result<GenericValue, E> {
+        Ok(GenericValue::Numeric(NumericString(v.to_string())))
+    }
+    fn visit_u64<E>(self, v: u64) -> Result<GenericValue, E> {
+        Ok(GenericValue::Numeric(NumericString(v.to_string())))
+    }
+    fn visit_i128<E>(self, v: i128) -> Result<GenericValue, E> {
+        Ok(GenericValue::Numeric(NumericString(v.to_string())))
+    }
+    fn visit_u128<E>(self, v: u128) -> Result<GenericValue, E> {
+        Ok(GenericValue::Numeric(NumericString(v.to_string())))
+    }
+    fn visit_f64<E>(self, v: f64) -> Result<GenericValue, E> {
+        GenericVisitor::float(v)
+    }
+    fn visit_str<E>(self, v: &str) -> Result<GenericValue, E> {
+        Ok(GenericValue::StringValue(v.to_string()))
+    }
+    fn visit_string<E>(self, v: String) -> Result<GenericValue, E> {
+        Ok(GenericValue::StringValue(v))
+    }
+    fn visit_unit<E>(self) -> Result<GenericValue, E> {
+        Ok(GenericValue::Null)
+    }
+    fn visit_none<E>(self) -> Result<GenericValue, E> {
+        Ok(GenericValue::Null)
+    }
+    fn visit_some<D: Deserializer<'de>>(self, d: D) -> Result<GenericValue, D::Error> {
+        GenericValue::deserialize(d)
+    }
+    fn visit_newtype_struct<D: Deserializer<'de>>(self, d: D) -> Result<GenericValue, D::Error> {
+        GenericValue::deserialize(d)
+    }
+    fn visit_seq<A: serde::de::SeqAccess<'de>>(self, mut seq: A) -> Result<GenericValue, A::Error> {
+        let mut v = Vec::with_capacity(seq.size_hint().unwrap_or(0).min(4096));
+        while let Some(x) = seq.next_element()? {
+            v.push(x);
+        }
+        Ok(GenericValue::Array(v))
+    }
+    fn visit_map<A: serde::de::MapAccess<'de>>(self, mut map: A) -> Result<GenericValue, A::Error> {
+        let mut m = HashMap::with_capacity(map.size_hint().unwrap_or(0).min(4096));
+        while let Some(k) = map.next_key::<String>()? {
+            if k == JSON_NUMBER {
+                // serde_json's number as written: its digits, the number itself
+                let digits: String = map.next_value()?;
+                return Ok(GenericValue::Numeric(NumericString(digits)));
+            }
+            let v: GenericValue = map.next_value()?;
+            m.insert(k, v);
+        }
+        Ok(GenericValue::Map(m))
+    }
+}
+
 // This is a new type that represents a string that must contain a number.
 // We implement a custom `Deserialize` trait to enforce this.
 #[derive(Clone, Hash, PartialEq, Eq, Debug)]
@@ -338,14 +427,10 @@ impl<'de> Deserialize<'de> for NumericString {
         let s = match value {
             // If the value is a number, convert it to a string.
             Value::Number(num) => num.to_string(),
-            // If the value is a string, check if it's a valid number.
-            Value::String(s) => {
-                if is_numeric(&s) {
-                    s
-                } else {
-                    return Err(serde::de::Error::custom(tr!("generic.not_a_number")));
-                }
-            }
+            // [review 2026-12-02] a string is never a number, however it reads: GenericValue is
+            // untagged with Numeric first, so taking one here made "02134" the number 2134 and
+            // changed a document's values no patch touched. It goes on to StringValue
+            Value::String(_) => return Err(serde::de::Error::custom(tr!("generic.not_a_number"))),
             // For any other type, return an error.
             _ => {
                 return Err(serde::de::Error::custom(tr!("generic.not_numeric")));
@@ -541,6 +626,36 @@ mod tests {
         let n = from_json(r#"{"gone": null, "list": [null, 1]}"#).unwrap();
         let y = to_yaml(&n).unwrap();
         assert_eq!(from_yaml(&y).unwrap(), n, "{}", y);
+    }
+
+    /// [review 2026-12-02] a string that reads as a number stays a string, written back as one;
+    /// a number stays a number - JSON and YAML, and through a diff and its apply
+    #[test]
+    fn a_numeric_string_stays_a_string() {
+        let v = from_json(r#"{"zip": "02134", "e": "1e3", "v": "1.10", "n": 2134, "f": 1.5}"#).unwrap();
+        let GenericValue::Map(m) = &v else { panic!("{:?}", v) };
+        for k in ["zip", "e", "v"] {
+            assert!(matches!(&m[k], GenericValue::StringValue(_)), "{}: {:?}", k, m[k]);
+        }
+        for k in ["n", "f"] {
+            assert!(matches!(&m[k], GenericValue::Numeric(_)), "{}: {:?}", k, m[k]);
+        }
+        let back: serde_json::Value = serde_json::from_str(&to_json(&v).unwrap()).unwrap();
+        assert_eq!(back["zip"], serde_json::json!("02134"));
+        assert_eq!(back["v"], serde_json::json!("1.10"));
+        assert_eq!(back["n"], serde_json::json!(2134));
+        let y = from_yaml("zip: \"02134\"\nn: 2134\n").unwrap();
+        let GenericValue::Map(m) = &y else { panic!("{:?}", y) };
+        assert!(matches!(&m["zip"], GenericValue::StringValue(_)), "{:?}", m["zip"]);
+        assert!(matches!(&m["n"], GenericValue::Numeric(_)), "{:?}", m["n"]);
+        // a patch that changes another key leaves them as they were
+        use crate::{diff::Mismatch, MismatchDoc, MismatchDocMut};
+        let to = from_json(r#"{"zip": "02134", "e": "1e3", "v": "1.10", "n": 2134, "f": 2.5}"#).unwrap();
+        let p = Mismatch::new(&v, &to).unwrap();
+        let p: Mismatch = serde_json::from_str(&serde_json::to_string(&p).unwrap()).unwrap();
+        let mut got = v.clone();
+        p.apply_mut(&mut got, true).unwrap();
+        assert_eq!(got, to);
     }
 
 }

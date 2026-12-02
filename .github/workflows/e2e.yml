@@ -1,0 +1,73 @@
+name: e2e
+
+# [e2e] Nightly, the whole crate as its users take it: the `diff_doc` command line on the crate's
+# own cases (e2e/run.sh: diff, check, apply in both orders, every format), the Rust library with
+# every feature, and the C library (c/) that yt-lite's extension copies - built and tested on the
+# Rust side's BSON of every type (c/testdata, which the Rust tests check is what to_bson writes),
+# plainly and under AddressSanitizer and UndefinedBehaviorSanitizer. The commute promise (tests/commute: Base + A + B
+# = Base + B + A for patches that do not intersect) runs on many more random changes than ci.yml,
+# its seed the run's number: another set of changes each night, the same one again for a rerun.
+#
+# One line coverage of the Rust side, the command line's runs with it; the gate is ci.yml's 90%.
+on:
+  push:
+    branches-ignore: ["dependabot/**"]   # their pull request runs it
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: "50 8 * * *"
+
+permissions:
+  contents: read
+
+jobs:
+  rust:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      COMMUTE_SEED: ${{ github.run_number }}
+      COMMUTE_ROUNDS: "50000"
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: llvm-tools-preview
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-llvm-cov
+      # one step, so the coverage environment holds from the build to the report
+      - name: every feature, the commute on ${{ env.COMMUTE_ROUNDS }} rounds (seed ${{ env.COMMUTE_SEED }}), the command line
+        run: |
+          source <(cargo llvm-cov show-env --export-prefix)
+          cargo llvm-cov clean --workspace
+          cargo test --all-features --no-fail-fast
+          cargo build --features bson
+          E2E_WORK="$GITHUB_WORKSPACE/e2e-work" e2e/run.sh
+          cargo llvm-cov report --summary-only | tail -3
+      - name: coverage check, the tests and the command line, 90% of the lines
+        run: |
+          source <(cargo llvm-cov show-env --export-prefix)
+          cargo llvm-cov report --summary-only --fail-under-lines 90 | tail -1
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: e2e-work
+          path: e2e-work/
+          if-no-files-found: ignore
+
+  c:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - run: sudo apt-get update && sudo apt-get install -y protobuf-c-compiler libprotobuf-c-dev
+      - name: the C library and its tests, BSON with it
+        run: make -C c clean test BSON=1
+      # the same tests again, every allocation and every undefined operation checked
+      - name: under AddressSanitizer and UndefinedBehaviorSanitizer
+        env:
+          ASAN_OPTIONS: detect_leaks=1:abort_on_error=1
+          UBSAN_OPTIONS: halt_on_error=1:print_stacktrace=1
+        run: |
+          make -C c clean
+          make -C c test BSON=1 CFLAGS="-std=c11 -Wall -Wextra -pedantic -O1 -g -fno-omit-frame-pointer -fsanitize=address,undefined"
